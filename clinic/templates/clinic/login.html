@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in | HealthCare</title>
+    <link rel="stylesheet" href="{% static 'clinic/dashboard.css' %}">
+</head>
+<body class="auth-page">
+    <main class="auth-card">
+        <a class="brand" href="{% url 'clinic:dashboard' %}"><span class="brand-mark">+</span><span>HealthCare<small>Clinic workspace</small></span></a>
+        <p class="eyebrow auth-eyebrow">Patient portal</p>
+        <h1>Welcome back.</h1>
+        <p class="subtitle">Sign in to manage your care and book a visit.</p>
+        <form method="post" class="portal-form">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+            <label>{{ field.label }}{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+            {% endfor %}
+            <button class="primary-button" type="submit">Sign in <span>↗</span></button>
+        </form>
+        <p class="form-footer"><a href="{% url 'password_reset' %}">Forgot password?</a></p>
+        <p class="form-footer">New to HealthCare? <a href="{% url 'clinic:register' %}">Create an account</a></p>
+    </main>
+</body>
+</html>

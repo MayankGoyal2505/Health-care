@@ -1,0 +1,16 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HealthCare network</title><link rel="stylesheet" href="{% static 'clinic/dashboard.css' %}"></head>
+<body class="landing-page">
+    <main class="landing-shell">
+        <header class="landing-header"><a class="brand" href="{% url 'clinic:landing' %}"><span class="brand-mark">+</span><span>HealthCare<small>Connected care network</small></span></a><a class="text-link" href="{% url 'clinic:hospitals' %}">Browse hospitals <span>↗</span></a></header>
+        <section class="landing-hero"><p class="eyebrow">One network, two ways to care</p><h1>Where better care<br>starts together.</h1><p class="landing-subtitle">Choose your workspace to continue. Patients can find care and book visits. Hospitals can manage their services, doctors, appointments, and patient records.</p></section>
+        <section class="role-grid">
+            <article class="role-card patient-role"><div class="role-icon">♙</div><p class="eyebrow">For patients</p><h2>Find your care</h2><p>View your health card, explore hospitals, check doctor availability, and book appointments.</p><div class="role-actions"><a class="primary-button" href="{% url 'clinic:login' %}">Patient log in <span>↗</span></a><a class="outline-button" href="{% url 'clinic:register' %}">Patient registration</a></div></article>
+            <article class="role-card hospital-role"><div class="role-icon">⌂</div><p class="eyebrow">For hospitals</p><h2>Manage your hospital</h2><p>Register your hospital account, publish services and doctor schedules, and manage incoming patient care.</p><div class="role-actions"><a class="primary-button hospital-button" href="{% url 'clinic:hospital_login' %}">Hospital log in <span>↗</span></a><a class="outline-button" href="{% url 'clinic:register_hospital' %}">Hospital registration</a></div></article>
+        </section>
+        <footer class="landing-footer">Private patient records · Secure account access · Connected care</footer>
+    </main>
+</body>
+</html>

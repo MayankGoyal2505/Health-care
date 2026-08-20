@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Book a visit | HealthCare</title>
+    <link rel="stylesheet" href="{% static 'clinic/dashboard.css' %}">
+</head>
+<body class="auth-page">
+    <main class="booking-layout">
+        <div class="booking-form-card">
+            <a class="brand" href="{% url 'clinic:dashboard' %}"><span class="brand-mark">+</span><span>HealthCare<small>Clinic workspace</small></span></a>
+            <p class="eyebrow auth-eyebrow">Patient portal</p>
+            <h1>Book a visit.</h1>
+            <p class="subtitle">Choose a hospital and time that works for you. Your care team will see the request right away.</p>
+            <form method="post" class="portal-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                <label>{{ field.label }}{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>
+                {% endfor %}
+                <button class="primary-button" type="submit">Confirm booking <span>↗</span></button>
+            </form>
+            <a class="back-link" href="{% url 'clinic:dashboard' %}">← Back to overview</a>
+        </div>
+        <aside class="upcoming-card">
+            <p class="eyebrow">Your care</p>
+            <h2>Upcoming visits</h2>
+            {% for appointment in upcoming %}
+            <div class="upcoming-item"><strong>{% if appointment.appointment_number %}#{{ appointment.appointment_number }} · {% endif %}{{ appointment.scheduled_for|date:'d M, H:i' }}</strong><span>{% if appointment.hospital %}{{ appointment.hospital.name }} · {% endif %}{{ appointment.reason }}</span></div>
+            {% empty %}
+            <p class="upcoming-empty">No upcoming visits yet.</p>
+            {% endfor %}
+        </aside>
+    </main>
+</body>
+</html>

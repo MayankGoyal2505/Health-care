@@ -1,0 +1,50 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+local_settings.py
+
+# Local databases and runtime data
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+media/*
+!media/.gitkeep
+
+# Django generated files
+staticfiles/
+*.log
+
+# Test and coverage output
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build and packaging output
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp

@@ -1,0 +1,5 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Edit hospital | HealthCare</title><link rel="stylesheet" href="{% static 'clinic/dashboard.css' %}"></head>
+<body class="auth-page"><main class="auth-card hospital-form-card"><a class="brand" href="{% url 'clinic:hospital_dashboard' %}"><span class="brand-mark">+</span><span>HealthCare<small>Hospital workspace</small></span></a><p class="eyebrow auth-eyebrow">Hospital details</p><h1>Keep your listing current.</h1><p class="subtitle">Update the information patients use to choose your hospital.</p><form method="post" class="portal-form">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<label>{{ field.label }}{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</label>{% endfor %}<button class="primary-button hospital-button" type="submit">Save hospital details <span>↗</span></button></form><p class="form-footer"><a href="{% url 'clinic:hospital_dashboard' %}">← Back to hospital dashboard</a></p></main></body></html>

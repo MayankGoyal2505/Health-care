@@ -1,0 +1,75 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My health card | HealthCare</title>
+    <link rel="stylesheet" href="{% static 'clinic/dashboard.css' %}">
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <a class="brand" href="{% url 'clinic:dashboard' %}"><span class="brand-mark">+</span><span>HealthCare<small>Patient portal</small></span></a>
+            <nav class="navigation" aria-label="Main navigation">
+                <a class="nav-link" href="{% url 'clinic:dashboard' %}"><span>▦</span> Overview</a>
+                <a class="nav-link" href="{% url 'clinic:book' %}"><span>＋</span> Book a visit</a>
+                <a class="nav-link active" href="{% url 'clinic:profile' %}"><span>♙</span> My profile</a>
+            </nav>
+            <div class="sidebar-footer"><span class="status-dot"></span><span>Clinic systems online</span></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">Patient portal</p>
+                    <h1>My health card.</h1>
+                    <p class="subtitle">Your personal details and care history, together in one place.</p>
+                </div>
+                <a class="admin-button secondary-button" href="{% url 'clinic:logout' %}">Log out</a>
+            </header>
+
+            <section class="health-card">
+                <div class="health-card-header">
+                    {% if patient.profile_picture %}<img class="profile-avatar profile-image" src="{{ patient.profile_picture.url }}" alt="{{ patient }} profile picture">{% else %}<div class="profile-avatar">{{ patient.first_name|first }}{{ patient.last_name|first }}</div>{% endif %}
+                    <div>
+                        <p class="eyebrow">Patient record</p>
+                        <h2>{{ patient }}</h2>
+                        <p class="username">@{{ patient.user.username }}</p>
+                    </div>
+                    <span class="verified-badge">Active patient</span>
+                </div>
+                <div class="profile-card-actions"><a class="text-link" href="{% url 'clinic:profile_edit' %}">Add or change profile picture <span>↗</span></a></div>
+                <div class="health-details">
+                    <div><span>Username</span><strong>{{ patient.user.username }}</strong></div>
+                    <div><span>Date of birth</span><strong>{{ patient.date_of_birth|date:'d F Y' }}</strong></div>
+                    <div><span>Phone</span><strong>{{ patient.phone }}</strong></div>
+                    <div><span>Email</span><strong>{{ patient.email|default:'Not provided' }}</strong></div>
+                </div>
+            </section>
+
+            <section class="profile-section">
+                <div class="section-heading"><div><p class="eyebrow">Care history</p><h2>Medical reports</h2></div></div>
+                <div class="report-list">
+                    {% for report in reports %}
+                    <article class="report-row">
+                        <div class="report-date"><strong>{{ report.report_date|date:'d' }}</strong><span>{{ report.report_date|date:'M Y' }}</span></div>
+                        <div class="report-content"><h3>{{ report.title }}</h3><p>{{ report.summary }}</p></div>
+                        {% if report.result %}<span class="report-result">{{ report.result }}</span>{% endif %}
+                    </article>
+                    {% empty %}
+                    <div class="empty-state"><span class="empty-icon">＋</span><h3>No reports yet</h3><p>Your clinic will add medical reports to this card when they are available.</p></div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="profile-section">
+                <div class="section-heading"><div><p class="eyebrow">Visit history</p><h2>Recent appointments</h2></div><a class="text-link" href="{% url 'clinic:book' %}">Book a visit <span>+</span></a></div>
+                <div class="appointment-list">
+                    {% for appointment in appointments %}<article class="appointment-row"><time>{% if appointment.appointment_number %}#{{ appointment.appointment_number }}{% else %}Visit{% endif %}<small>{{ appointment.scheduled_for|date:'d M, H:i' }}</small></time><div class="appointment-details"><h3>{{ appointment.reason }}</h3><p>{% if appointment.hospital %}{{ appointment.hospital.name }} · {% endif %}{{ appointment.get_status_display }}</p></div></article>{% empty %}<div class="empty-state"><p>No appointments yet.</p></div>{% endfor %}
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

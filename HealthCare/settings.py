@@ -12,7 +12,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+
 import dj_database_url
+from decouple import config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,7 +30,9 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+# Respect local .env values when present, but default to development-safe settings so
+# a local run on localhost/127.0.0.1 does not behave like a production HTTPS-only site.
+DEBUG = config('DEBUG', default=True, cast=bool)
 
 # Allowed hosts configuration - works on any platform
 DEFAULT_ALLOWED_HOSTS = [
@@ -46,7 +50,7 @@ DEFAULT_ALLOWED_HOSTS = [
 ]
 
 # Add custom domain from environment
-env_allowed_hosts = os.environ.get('ALLOWED_HOSTS', '')
+env_allowed_hosts = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,testserver', cast=str)
 if env_allowed_hosts:
     for host in env_allowed_hosts.split(','):
         host = host.strip()
@@ -216,7 +220,10 @@ if not DEBUG and not is_localhost:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 else:
-    # Allow HTTP on localhost for development
+    # Allow HTTP on localhost for development and do not enforce HTTPS-only cookies.
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
     CSRF_COOKIE_HTTPONLY = False  # Allow template access to CSRF token
 
 # CSRF Trusted Origins - accepts environment variable or uses wildcard patterns
@@ -240,7 +247,7 @@ if DEBUG or is_localhost:
         'http://127.0.0.1:8000',
     ])
 
-env_csrf_origins = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+env_csrf_origins = config('CSRF_TRUSTED_ORIGINS', default='', cast=str)
 if env_csrf_origins:
     for origin in env_csrf_origins.split(','):
         origin = origin.strip()

@@ -174,6 +174,7 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    CSRF_COOKIE_HTTPONLY = False  # Allow template access to CSRF token
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_SECURITY_POLICY = {
         'default-src': ("'self'",),
@@ -187,9 +188,10 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = True
 
 # CSRF and trusted origins for production
-if not DEBUG:
-    CSRF_TRUSTED_ORIGINS = [
-        'https://health-care-vnnz.onrender.com',
-        'https://*.onrender.com',
-        'https://render.com',
-    ]
+CSRF_TRUSTED_ORIGINS = [
+    'https://health-care-vnnz.onrender.com',
+    'health-care-vnnz.onrender.com',
+]
+
+# Allow requests from Render proxy
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

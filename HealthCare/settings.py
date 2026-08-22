@@ -30,30 +30,39 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# Allowed hosts configuration
+# Allowed hosts configuration - works on any platform
 DEFAULT_ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     'testserver',
-    'health-care-vnnz.onrender.com',
-    '.onrender.com',
+    '.herokuapp.com',      # Heroku
+    '.onrender.com',       # Render
+    '.pythonanywhere.com', # PythonAnywhere
+    '.railway.app',        # Railway
+    '.replit.dev',         # Replit
+    '.vercel.app',         # Vercel
+    '*.compute.amazonaws.com',  # AWS
+    '*.digitalocean.app',  # DigitalOcean
 ]
 
+# Add custom domain from environment
 env_allowed_hosts = os.environ.get('ALLOWED_HOSTS', '')
 if env_allowed_hosts:
     for host in env_allowed_hosts.split(','):
         host = host.strip()
         if not host:
             continue
+        # Remove scheme if present
         if '://' in host:
             host = host.split('://', 1)[1].split('/', 1)[0]
-        if host:
+        if host and host not in DEFAULT_ALLOWED_HOSTS:
             DEFAULT_ALLOWED_HOSTS.append(host)
 
 ALLOWED_HOSTS = [host.strip() for host in DEFAULT_ALLOWED_HOSTS if host and host.strip()]
 
-# Render sits behind a proxy; ensure the forwarded host is trusted.
+# Trust X-Forwarded headers from proxies (all cloud platforms use proxies)
 USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -70,7 +79,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # WhiteNoise for static files on Heroku
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Static file serving for all cloud platforms
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -101,12 +110,12 @@ WSGI_APPLICATION = 'HealthCare.wsgi.application'
 LOGIN_URL = 'clinic:login'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-# Use DATABASE_URL environment variable (works with Render and Heroku)
+# Database configuration - works with any platform
+# Uses DATABASE_URL environment variable (set by cloud platforms automatically)
+# Falls back to SQLite for local development
 
 if os.environ.get('DATABASE_URL'):
-    # PostgreSQL on Render/Heroku
+    # Cloud platform (Heroku, Render, Railway, DigitalOcean, etc.)
     DATABASES = {
         'default': dj_database_url.config(
             default=os.environ.get('DATABASE_URL'),
@@ -115,7 +124,7 @@ if os.environ.get('DATABASE_URL'):
         )
     }
 else:
-    # SQLite locally for development
+    # Local development with SQLite
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -205,11 +214,23 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-# CSRF and trusted origins for production
-CSRF_TRUSTED_ORIGINS = [
-    'https://health-care-vnnz.onrender.com',
-    'https://*.onrender.com',
+# CSRF Trusted Origins - accepts environment variable or uses wildcard patterns
+default_csrf_origins = [
+    'https://.herokuapp.com',
+    'https://.onrender.com',
+    'https://.pythonanywhere.com',
+    'https://.railway.app',
+    'https://.replit.dev',
+    'https://.vercel.app',
+    'https://localhost',
+    'https://127.0.0.1',
 ]
 
-# Allow requests from Render proxy
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+env_csrf_origins = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+if env_csrf_origins:
+    for origin in env_csrf_origins.split(','):
+        origin = origin.strip()
+        if origin and origin not in default_csrf_origins:
+            default_csrf_origins.append(origin)
+
+CSRF_TRUSTED_ORIGINS = default_csrf_origins

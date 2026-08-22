@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,11 +30,12 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# Allowed hosts configuration for Heroku
+# Allowed hosts configuration
 ALLOWED_HOSTS = os.environ.get(
     'ALLOWED_HOSTS',
-    'localhost,127.0.0.1,testserver'
+    'localhost,127.0.0.1,testserver,health-care-vnnz.onrender.com'
 ).split(',')
+ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS]
 
 
 # Application definition
@@ -83,22 +85,19 @@ LOGIN_URL = 'clinic:login'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-# Use PostgreSQL on Heroku, SQLite locally
+# Use DATABASE_URL environment variable (works with Render and Heroku)
 
-if os.environ.get('HEROKU'):
-    # PostgreSQL on Heroku
+if os.environ.get('DATABASE_URL'):
+    # PostgreSQL on Render/Heroku
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME'),
-            'USER': os.environ.get('DB_USER'),
-            'PASSWORD': os.environ.get('DB_PASSWORD'),
-            'HOST': os.environ.get('DB_HOST'),
-            'PORT': os.environ.get('DB_PORT', '5432'),
-        }
+        'default': dj_database_url.config(
+            default=os.environ.get('DATABASE_URL'),
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
 else:
-    # SQLite locally
+    # SQLite locally for development
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
@@ -183,11 +182,10 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-ALLOWED_HOSTS = [
-    "health-care-vnnz.onrender.com",
-    "localhost",
-    "127.0.0.1",
-]
-CSRF_TRUSTED_ORIGINS = [
-    "https://health-care-vnnz.onrender.com",
-]
+# CSRF and trusted origins for production
+if not DEBUG:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://health-care-vnnz.onrender.com',
+        'https://*.onrender.com',
+        'https://render.com',
+    ]

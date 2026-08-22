@@ -31,11 +31,29 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
 # Allowed hosts configuration
-ALLOWED_HOSTS = os.environ.get(
-    'ALLOWED_HOSTS',
-    'localhost,127.0.0.1,testserver,health-care-vnnz.onrender.com'
-).split(',')
-ALLOWED_HOSTS = [host.strip() for host in ALLOWED_HOSTS]
+DEFAULT_ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'testserver',
+    'health-care-vnnz.onrender.com',
+    '.onrender.com',
+]
+
+env_allowed_hosts = os.environ.get('ALLOWED_HOSTS', '')
+if env_allowed_hosts:
+    for host in env_allowed_hosts.split(','):
+        host = host.strip()
+        if not host:
+            continue
+        if '://' in host:
+            host = host.split('://', 1)[1].split('/', 1)[0]
+        if host:
+            DEFAULT_ALLOWED_HOSTS.append(host)
+
+ALLOWED_HOSTS = [host.strip() for host in DEFAULT_ALLOWED_HOSTS if host and host.strip()]
+
+# Render sits behind a proxy; ensure the forwarded host is trusted.
+USE_X_FORWARDED_HOST = True
 
 
 # Application definition
@@ -190,7 +208,7 @@ if not DEBUG:
 # CSRF and trusted origins for production
 CSRF_TRUSTED_ORIGINS = [
     'https://health-care-vnnz.onrender.com',
-    'health-care-vnnz.onrender.com',
+    'https://*.onrender.com',
 ]
 
 # Allow requests from Render proxy

@@ -197,11 +197,13 @@ else:
     DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@healthcare.com')
 
 # Security Settings for Production
-if not DEBUG:
+# Only enforce HTTPS redirect if NOT running on localhost
+is_localhost = any(host in ('localhost', '127.0.0.1', 'testserver') for host in ALLOWED_HOSTS)
+
+if not DEBUG and not is_localhost:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    CSRF_COOKIE_HTTPONLY = False  # Allow template access to CSRF token
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_SECURITY_POLICY = {
         'default-src': ("'self'",),
@@ -213,6 +215,9 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+else:
+    # Allow HTTP on localhost for development
+    CSRF_COOKIE_HTTPONLY = False  # Allow template access to CSRF token
 
 # CSRF Trusted Origins - accepts environment variable or uses wildcard patterns
 default_csrf_origins = [
@@ -225,6 +230,15 @@ default_csrf_origins = [
     'https://localhost',
     'https://127.0.0.1',
 ]
+
+# Add localhost origins for development
+if DEBUG or is_localhost:
+    default_csrf_origins.extend([
+        'http://localhost',
+        'http://127.0.0.1',
+        'http://localhost:8000',
+        'http://127.0.0.1:8000',
+    ])
 
 env_csrf_origins = os.environ.get('CSRF_TRUSTED_ORIGINS', '')
 if env_csrf_origins:
